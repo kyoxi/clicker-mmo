@@ -400,7 +400,7 @@ function train(skillKey){
   } else if(skillKey==='crafting'){
     if(Math.random()<0.12){
       state.inventory.iron += 1;
-      addLog('Crafting antoi ylimääräistä Iron Ore!');
+      addLog('Crafting antoi ylimääräistä Iron Orea!');
     }
   }
 
@@ -481,7 +481,7 @@ function restAtInn(){
   state.player.gold -= 10;
   state.player.hp = state.player.maxHp;
   state.player.mana = state.player.maxMana;
-  addLog('Levit täyteen (10 gold). HP ja Mana täynnä.');
+  addLog('Lepäsit täyteen (10 gold). HP ja Mana täynnä.');
   saveGame(); updateUI();
 }
 
@@ -545,7 +545,7 @@ function renderCombatArea(){
   const fleeBtn = document.createElement('button');
   fleeBtn.className = 'small-btn';
   fleeBtn.textContent = 'Flee';
-  fleeBtn.onclick = ()=>{ addLog('Pakoit taistelusta.'); state.currentEnemy=null; saveGame(); updateUI(); };
+  fleeBtn.onclick = ()=>{ addLog('Pakenit taistelusta.'); state.currentEnemy=null; saveGame(); updateUI(); };
   controls.appendChild(fleeBtn);
 
   area.appendChild(controls);
@@ -639,3 +639,4 @@ setInterval(saveGame, 20000);
 </script>
 </body>
 </html>
+
