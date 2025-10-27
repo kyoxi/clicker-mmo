@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Clicker RPG — Visuaalinen</title>
+<style>
+  :root{
+    --bg:#0b0f14;
+    --panel:#0f1720;
+    --muted:#9aa7b2;
+    --accent:#6cf;
+    --good:#2ecc71;
+    --bad:#ff6b6b;
+    --card:#0f1720;
+  }
+  html,body{height:100%;margin:0;font-family:Inter,Segoe UI,system-ui,Roboto,'Helvetica Neue',Arial;}
+  body{
+    background: linear-gradient(180deg,#07101a 0%, #071821 60%);
+    color:#e6f0f3;
+    display:flex;
+    justify-content:center;
+    padding:18px;
+  }
+  .wrap{width:1100px;max-width:96%;display:grid;grid-template-columns:360px 1fr 300px;gap:16px;align-items:start;}
+  header{grid-column:1/-1;text-align:center;margin-bottom:4px;}
+  h1{margin:6px 0;color:var(--accent);font-weight:600;}
+  p.subtitle{margin:0;color:var(--muted);font-size:14px;}
+
+  .panel{background:linear-gradient(180deg,#07171f,#0a2330);border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 8px 30px rgba(2,8,14,0.6);}
+  .player {
+    display:flex;gap:12px;align-items:center;
+  }
+  .avatar{
+    width:86px;height:86px;border-radius:12px;background:linear-gradient(135deg,#022032,#09324a);
+    display:flex;align-items:center;justify-content:center;font-size:28px;border:1px solid rgba(255,255,255,0.03);
+  }
+  .player-info{flex:1}
+  .statline{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:6px;}
+  .bar{background:#06202a;border-radius:10px;height:12px;overflow:hidden;margin-top:8px}
+  .bar > .fill{height:100%;width:0%;transition:width 300ms ease;}
+  .hp-fill{background:linear-gradient(90deg,#ff6b6b,#ffb199);}
+  .mana-fill{background:linear-gradient(90deg,#6cf,#58d6b5);}
+  .small-btn{padding:6px 10px;border-radius:8px;border:none;background:#122a35;color:#dff3f0;cursor:pointer;margin-right:6px}
+  .small-btn:hover{filter:brightness(1.05)}
+  .inventory-list{margin-top:10px;font-size:14px;color:var(--muted);line-height:1.6}
+
+  .main {
+    display:flex;flex-direction:column;gap:12px;
+  }
+  .map { display:flex;gap:8px;justify-content:center;flex-wrap:wrap; }
+  .loc-btn{background:#0b2430;border:1px solid rgba(255,255,255,0.03);color:#dff3f0;padding:10px 12px;border-radius:10px;cursor:pointer}
+  .loc-btn.active{background:linear-gradient(90deg,#062b40,#07404f);box-shadow:0 6px 18px rgba(3,15,22,0.6)}
+  .game-area{display:grid;grid-template-columns:1fr 380px;gap:12px}
+
+  .card{background:linear-gradient(180deg,#071a22,#05202c);border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,0.03)}
+  .enemy {
+    display:flex;gap:12px;align-items:center;margin-bottom:8px;
+  }
+  .enemy .face{width:92px;height:92px;border-radius:10px;background:linear-gradient(90deg,#3a0f1a,#7b1a3a);display:flex;align-items:center;justify-content:center;font-size:20px}
+  .enemy-stats{flex:1;text-align:left}
+  .hp-text{font-size:13px;color:var(--muted)}
+  .controls{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .attack-btn{background:linear-gradient(90deg,#ff8a5b,#ff5b9a);padding:10px 12px;border-radius:10px;border:none;color:white;cursor:pointer;font-weight:600}
+  .attack-btn[disabled]{opacity:0.45;cursor:not-allowed}
+
+  .skills-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .skill-card{padding:8px;border-radius:10px;background:#05202a;border:1px solid rgba(255,255,255,0.02)}
+  .skill-card h4{margin:4px 0 6px 0;color:var(--accent)}
+  .skill-card button{margin-top:6px}
+
+  .log{height:360px;overflow:auto;padding:10px;background:#041b21;border-radius:10px;border:1px solid rgba(255,255,255,0.03);font-size:14px}
+  .log .entry{margin-bottom:8px}
+  .craft-section{margin-top:12px}
+  .big-btn{width:100%;padding:10px;border-radius:10px;border:none;background:linear-gradient(90deg,#0f9dff,#3ad0c6);color:#05202c;font-weight:700;cursor:pointer}
+  .muted{color:var(--muted);font-size:13px}
+
+  .row{display:flex;gap:8px;align-items:center}
+  .centered{display:flex;align-items:center;justify-content:center}
+  .level-up {color:var(--good);font-weight:700}
+  footer{grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>⚔️ Clicker RPG — Visuaalinen</h1>
+      <p class="subtitle">Yksinpelattava, klikkauspohjainen mmo </p>
+    </header>
+
+    <div class="panel">
+      <div class="player">
+        <div class="avatar">⚔️</div>
+        <div class="player-info">
+          <div style="display:flex;align-items:center;gap:10px;justify-content:space-between;">
+            <div>
+              <div style="font-weight:700;font-size:18px">Pelaaja</div>
+              <div class="muted">Level <span id="playerLevel">1</span> • Gold <span id="gold">0</span></div>
+            </div>
+            <div style="text-align:right">
+              <button class="small-btn" onclick="saveGame()">Tallenna</button>
+              <button class="small-btn" onclick="resetGame()">Reset</button>
+            </div>
+          </div>
+
+          <div style="margin-top:10px">
+            <div class="muted">HP</div>
+            <div class="bar"><div id="hpFill" class="fill hp-fill" style="width:100%"></div></div>
+            <div class="muted">Mana</div>
+            <div class="bar"><div id="manaFill" class="fill mana-fill" style="width:100%"></div></div>
+          </div>
+
+          <div class="statline">
+            <div class="muted">MaxHP: <span id="maxHpTxt">100</span></div>
+            <div class="muted">MaxMana: <span id="maxManaTxt">30</span></div>
+            <div class="muted">XP: <span id="playerXp">0</span> / <span id="xpNext">200</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="inventory-list" id="inventory">
+        <strong>Inventory</strong><br>
+        🌲 Wood: <span id="invWood">0</span><br>
+        ⛏️ Iron: <span id="invIron">0</span><br>
+        🔮 Mana Crystal: <span id="invMana">0</span><br>
+        🗡️ Swords: <span id="invSwords">0</span><br>
+        🪄 Staves: <span id="invStaves">0</span><br>
+        🍷 Health Potions: <span id="invPotions">0</span><br>
+        ✨ Mana Potions: <span id="invManaPotions">0</span><br>
+      </div>
+
+      <div style="margin-top:10px">
+        <button class="small-btn" onclick="useHealthPotion()">Use Health Potion</button>
+        <button class="small-btn" onclick="useManaPotion()">Use Mana Potion</button>
+        <button class="small-btn" onclick="restAtInn()">Rest (10 Gold)</button>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="map panel">
+        <div style="width:100%;text-align:center;margin-bottom:8px"><strong>World</strong></div>
+        <div class="map" id="mapBtns"></div>
+      </div>
+
+      <div class="game-area">
+      
+        <div>
+          <div class="card" id="combatCard">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div class="muted">Alue:</div>
+                <div id="currentLocName" style="font-weight:700">Training Grounds</div>
+              </div>
+              <div class="muted">Taisteluloki alla</div>
+            </div>
+
+            <hr style="opacity:0.06;margin:8px 0">
+
+            <div id="combatArea"></div>
+          </div>
+
+          <div style="height:12px"></div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><strong>Skills</strong></div>
+              <div class="muted">Klikkaa treenataksesi (ei idle)</div>
+            </div>
+            <div style="margin-top:8px" class="skills-grid" id="skillsGrid"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><strong>Battle Log</strong></div>
+              <div class="muted">Viimeisimmät tapahtumat</div>
+            </div>
+            <div class="log" id="log"></div>
+
+            <div class="craft-section">
+              <hr style="opacity:0.06;margin:8px 0">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div><strong>Craft</strong><div class="muted" style="font-size:13px">Valmista aseita käyttämällä resursseja</div></div>
+                <div class="muted">Crafting lisää Crafting-XP</div>
+              </div>
+              <div style="margin-top:8px;display:flex;gap:8px">
+                <button class="small-btn" onclick="craft('sword')">🗡️ Iron Sword (5W + 5I)</button>
+                <button class="small-btn" onclick="craft('staff')">🔮 Staff (5W + 5M)</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><strong>Pelaaja</strong></div>
+        <div class="muted">Stats</div>
+      </div>
+
+      <div style="margin-top:10px">
+        <div class="muted">Fighting Level: <span id="fightLevel">1</span></div>
+        <div class="muted">Magic Level: <span id="magicLevel">1</span></div>
+        <div class="muted">Crafting Level: <span id="craftLevel">1</span></div>
+        <div class="muted">Lumbering Level: <span id="lumberLevel">1</span></div>
+      </div>
+
+      <hr style="opacity:0.06;margin:10px 0">
+
+      <div style="margin-top:6px">
+        <strong>Enemy info</strong>
+        <div class="muted" style="margin-top:6px" id="enemyInfo">Ei vihollista</div>
+      </div>
+
+    <footer>Save is local to your browser (localStorage). Enjoy — ei idleä, ei moninpeliä.</footer>
+  </div>
+
+<script>
+let state = {
+  player: {
+    level: 1,
+    xp: 0,
+    maxHp: 120,
+    hp: 120,
+    maxMana: 40,
+    mana: 40,
+    gold: 20
+  },
+  skills: {
+    fighting: { xp:0, level:1 },
+    magic: { xp:0, level:1 },
+    crafting: { xp:0, level:1 },
+    lumbering: { xp:0, level:1 }
+  },
+  inventory: {
+    wood:0, iron:0, mana:0,
+    swords:0, staves:0,
+    healthPotions:1, manaPotions:1
+  },
+  currentLocation: 'training',
+  currentEnemy: null
+};
+
+const LOCATIONS = {
+  training: { name: '🏰 Training Grounds', skills:['fighting'] },
+  forest:   { name: '🌲 Enchanted Forest', skills:['lumbering','magic'] },
+  tower:    { name: '🔮 Arcane Tower', skills:['magic'] },
+  workshop: { name: '⚒️ Workshop', skills:['crafting'] },
+  battlefield: { name: '⚔️ Battlefield', skills:[] }
+};
+
+const ENEMIES = [
+  { id:'goblin', name:'Goblin', hp:30, attack:6, rewardXp:18, gold:12, lootChance:0.5 },
+  { id:'skeleton', name:'Skeleton', hp:50, attack:9, rewardXp:28, gold:22, lootChance:0.6 },
+  { id:'darkmage', name:'Dark Mage', hp:80, attack:13, rewardXp:45, gold:40, lootChance:0.75 }
+];
+
+function xpForNext(level){
+  return Math.floor(200 * Math.pow(level, 1.7)); 
+}
+
+function addLog(text, cls=''){
+  const log = document.getElementById('log');
+  const div = document.createElement('div');
+  div.className = 'entry ' + cls;
+  div.textContent = text;
+  log.prepend(div);
+}
+
+function saveGame(){
+  try {
+    localStorage.setItem('clickerRPG_visual_v1', JSON.stringify(state));
+    addLog('Peli tallennettu.', 'muted');
+  } catch(e){
+    console.warn('Save failed', e);
+  }
+}
+function loadGame(){
+  const s = localStorage.getItem('clickerRPG_visual_v1');
+  if(s){
+    try{
+      const loaded = JSON.parse(s);
+      state = Object.assign(state, loaded);
+      state.player = Object.assign({
+        level:1,xp:0,maxHp:120,hp:120,maxMana:40,mana:40,gold:10
+      }, state.player || {});
+      state.skills = Object.assign({
+        fighting:{xp:0,level:1},
+        magic:{xp:0,level:1},
+        crafting:{xp:0,level:1},
+        lumbering:{xp:0,level:1}
+      }, state.skills || {});
+      state.inventory = Object.assign({
+        wood:0,iron:0,mana:0,swords:0,staves:0,healthPotions:0,manaPotions:0
+      }, state.inventory || {});
+    }catch(e){ console.warn('Failed load', e) }
+  }
+}
+
+function resetGame(){
+  if(!confirm('Haluatko resetata pelin (poistaa tallennuksen)?')) return;
+  localStorage.removeItem('clickerRPG_visual_v1');
+  location.reload();
+}
+
+function updateUI(){
+  document.getElementById('playerLevel').textContent = state.player.level;
+  document.getElementById('gold').textContent = state.player.gold;
+  document.getElementById('maxHpTxt').textContent = state.player.maxHp;
+  document.getElementById('maxManaTxt').textContent = state.player.maxMana;
+  document.getElementById('playerXp').textContent = state.player.xp;
+  document.getElementById('xpNext').textContent = xpForNext(state.player.level);
+
+  const hpPct = Math.max(0, Math.min(100, Math.round((state.player.hp / state.player.maxHp)*100)));
+  const manaPct = Math.max(0, Math.min(100, Math.round((state.player.mana / state.player.maxMana)*100)));
+  document.getElementById('hpFill').style.width = hpPct + '%';
+  document.getElementById('manaFill').style.width = manaPct + '%';
+  document.getElementById('invWood').textContent = state.inventory.wood;
+  document.getElementById('invIron').textContent = state.inventory.iron;
+  document.getElementById('invMana').textContent = state.inventory.mana;
+  document.getElementById('invSwords').textContent = state.inventory.swords;
+  document.getElementById('invStaves').textContent = state.inventory.staves;
+  document.getElementById('invPotions').textContent = state.inventory.healthPotions;
+  document.getElementById('invManaPotions').textContent = state.inventory.manaPotions;
+  document.getElementById('fightLevel').textContent = state.skills.fighting.level;
+  document.getElementById('magicLevel').textContent = state.skills.magic.level;
+  document.getElementById('craftLevel').textContent = state.skills.crafting.level;
+  document.getElementById('lumberLevel').textContent = state.skills.lumbering.level;
+  const mapBtns = document.getElementById('mapBtns');
+  mapBtns.innerHTML = '';
+  for(const key in LOCATIONS){
+    const b = document.createElement('button');
+    b.className = 'loc-btn' + (key===state.currentLocation ? ' active':'');
+    b.textContent = LOCATIONS[key].name;
+    b.onclick = ()=>{ moveTo(key); };
+    mapBtns.appendChild(b);
+  }
+  document.getElementById('currentLocName').textContent = LOCATIONS[state.currentLocation].name;
+  const skillsGrid = document.getElementById('skillsGrid');
+  skillsGrid.innerHTML = '';
+  const visible = LOCATIONS[state.currentLocation].skills;
+  if(visible.length===0){
+    const div = document.createElement('div');
+    div.className='skill-card';
+    div.innerHTML = '<div class="muted">Ei treenattavia skillejä täällä.</div>';
+    skillsGrid.appendChild(div);
+  } else {
+    visible.forEach(sk=>{
+      const s = state.skills[sk];
+      const card = document.createElement('div');
+      card.className = 'skill-card';
+      card.innerHTML = `<h4>${capitalize(sk)}</h4>
+        <div class="muted">Level ${s.level} • XP ${s.xp} / ${xpForNext(s.level)}</div>
+        <div style="margin-top:6px"><button onclick="train('${sk}')" class="small-btn">Train ${capitalize(sk)}</button></div>
+      `;
+      skillsGrid.appendChild(card);
+    });
+  }
+
+  renderCombatArea();
+
+  if(state.currentEnemy){
+    document.getElementById('enemyInfo').textContent = `${state.currentEnemy.name} • HP ${state.currentEnemy.currentHp}/${state.currentEnemy.hp}`;
+  } else {
+    document.getElementById('enemyInfo').textContent = 'Ei vihollista';
+  }
+}
+
+function moveTo(loc){
+  state.currentLocation = loc;
+  state.currentEnemy = null; 
+  addLog(`Siirryit alueelle: ${LOCATIONS[loc].name}`);
+  saveGame();
+  updateUI();
+}
+function train(skillKey){
+  if(skillKey==='lumbering' && state.currentLocation!=='forest'){
+    addLog('Lumbering toimii vain Enchanted Forestissa (siirry sinne).','muted');
+    return;
+  }
+  if(skillKey==='fighting' && state.currentLocation==='battlefield'){
+    addLog('Taistelut Battlefieldilla — käytä Attack-painiketta.', 'muted');
+    return;
+  }
+  const gain = Math.floor(Math.random()*8)+6; 
+  state.skills[skillKey].xp += gain;
+  addLog(`+${gain} ${capitalize(skillKey)} XP`);
+  if(skillKey==='lumbering'){
+    state.inventory.wood += 1;
+    addLog('Löysit 1 Wood 🌲');
+  } else if(skillKey==='fighting'){
+    state.inventory.iron += 1;
+    addLog('Hankit 1 Iron Ore ⛏️');
+  } else if(skillKey==='magic'){
+    state.inventory.mana += 1;
+    addLog('Keräsit 1 Mana Crystal 🔮');
+  } else if(skillKey==='crafting'){
+    if(Math.random()<0.12){
+      state.inventory.iron += 1;
+      addLog('Crafting antoi ylimääräistä Iron Ore!');
+    }
+  }
+
+  checkSkillLevelUp(skillKey);
+
+  saveGame();
+  updateUI();
+}
+
+function checkSkillLevelUp(key){
+  let s = state.skills[key];
+  while(s.xp >= xpForNext(s.level)){
+    s.xp -= xpForNext(s.level);
+    s.level++;
+    addLog(`${capitalize(key)} nousi tasolle ${s.level}!`, 'level-up');
+    state.player.xp += Math.floor( Math.max(10, xpForNext(s.level)*0.1) );
+    state.player.gold += 5;
+    addLog(`Sait ${Math.floor(Math.max(10, xpForNext(s.level)*0.1))} player XP & 5 gold`);
+    checkPlayerLevelUp();
+  }
+}
+
+function checkPlayerLevelUp(){
+  while(state.player.xp >= xpForNext(state.player.level)){
+    state.player.xp -= xpForNext(state.player.level);
+    state.player.level++;
+    state.player.maxHp += 12;
+    state.player.maxMana += 4;
+    state.player.hp = Math.min(state.player.hp + 12, state.player.maxHp);
+    state.player.mana = Math.min(state.player.mana + 4, state.player.maxMana);
+    addLog(`🎉 Pelaaja nousi tasolle ${state.player.level}! MaxHP +12, MaxMana +4`, 'level-up');
+  }
+}
+function craft(type){
+  if(type==='sword'){
+    if(state.inventory.wood>=5 && state.inventory.iron>=5){
+      state.inventory.wood -= 5;
+      state.inventory.iron -= 5;
+      state.inventory.swords += 1;
+      state.skills.crafting.xp += 30;
+      addLog('🌟 Crafted Iron Sword!');
+      checkSkillLevelUp('crafting');
+    } else addLog('Ei tarpeeksi materiaaleja craftaukseen.', 'muted');
+  } else if(type==='staff'){
+    if(state.inventory.wood>=5 && state.inventory.mana>=5){
+      state.inventory.wood -= 5;
+      state.inventory.mana -= 5;
+      state.inventory.staves += 1;
+      state.skills.crafting.xp += 40;
+      addLog('🌟 Crafted Magic Staff!');
+      checkSkillLevelUp('crafting');
+    } else addLog('Ei tarpeeksi materiaaleja staffiin.', 'muted');
+  }
+  saveGame();
+  updateUI();
+}
+
+function useHealthPotion(){
+  if(state.inventory.healthPotions>0){
+    state.inventory.healthPotions--;
+    const heal = Math.min(state.player.maxHp - state.player.hp, 60);
+    state.player.hp += heal;
+    addLog(`Käytit Health Potionia. +${heal} HP`);
+    saveGame(); updateUI();
+  } else addLog('Ei Health Potioneja.', 'muted');
+}
+function useManaPotion(){
+  if(state.inventory.manaPotions>0){
+    state.inventory.manaPotions--;
+    const manaG = Math.min(state.player.maxMana - state.player.mana, 30);
+    state.player.mana += manaG;
+    addLog(`Käytit Mana Potionia. +${manaG} Mana`);
+    saveGame(); updateUI();
+  } else addLog('Ei Mana Potioneja.', 'muted');
+}
+function restAtInn(){
+  if(state.player.gold < 10){ addLog('Ei tarpeeksi kultaa levätäksesi (10 gold).','muted'); return; }
+  state.player.gold -= 10;
+  state.player.hp = state.player.maxHp;
+  state.player.mana = state.player.maxMana;
+  addLog('Levit täyteen (10 gold). HP ja Mana täynnä.');
+  saveGame(); updateUI();
+}
+
+function spawnEnemy(){
+  const choice = ENEMIES[Math.floor(Math.random() * ENEMIES.length)];
+  state.currentEnemy = {
+    id: choice.id,
+    name: choice.name,
+    hp: choice.hp,
+    currentHp: choice.hp,
+    attack: choice.attack,
+    rewardXp: choice.rewardXp,
+    gold: choice.gold,
+    lootChance: choice.lootChance
+  };
+  addLog(`Vihollinen ilmestyi: ${state.currentEnemy.name}`, '');
+  saveGame();
+  updateUI();
+}
+
+function renderCombatArea(){
+  const area = document.getElementById('combatArea');
+  area.innerHTML = '';
+  if(state.currentLocation !== 'battlefield'){
+    area.innerHTML = `<div class="muted">Siirry Battlefield-alueelle (⚔️) aloittaaksesi taisteluja.</div>`;
+    return;
+  }
+
+  if(!state.currentEnemy) spawnEnemy();
+
+  const e = state.currentEnemy;
+  const enemyDiv = document.createElement('div');
+  enemyDiv.className = 'enemy';
+  enemyDiv.innerHTML = `
+    <div class="face">👾</div>
+    <div class="enemy-stats">
+      <div style="font-weight:700">${e.name}</div>
+      <div class="hp-text">HP ${e.currentHp} / ${e.hp}</div>
+      <div style="margin-top:8px" class="bar"><div class="fill hp-fill" style="width:${Math.max(0,Math.round(e.currentHp/e.hp*100))}%"></div></div>
+    </div>
+  `;
+  area.appendChild(enemyDiv);
+
+  const controls = document.createElement('div');
+  controls.className = 'controls';
+
+  const swordBtn = document.createElement('button');
+  swordBtn.className = 'attack-btn';
+  swordBtn.textContent = `🗡️ Attack (Sword) — ${state.inventory.swords} equipped`;
+  swordBtn.onclick = ()=>attack('sword');
+  if(state.inventory.swords<1 || state.player.hp<=0) swordBtn.disabled = true;
+  controls.appendChild(swordBtn);
+
+  const staffBtn = document.createElement('button');
+  staffBtn.className = 'attack-btn';
+  staffBtn.textContent = `🔮 Attack (Staff, -3 Mana) — ${state.inventory.staves} equipped`;
+  staffBtn.onclick = ()=>attack('staff');
+  if(state.inventory.staves<1 || state.player.mana<3 || state.player.hp<=0) staffBtn.disabled = true;
+  controls.appendChild(staffBtn);
+
+  const fleeBtn = document.createElement('button');
+  fleeBtn.className = 'small-btn';
+  fleeBtn.textContent = 'Flee';
+  fleeBtn.onclick = ()=>{ addLog('Pakoit taistelusta.'); state.currentEnemy=null; saveGame(); updateUI(); };
+  controls.appendChild(fleeBtn);
+
+  area.appendChild(controls);
+
+  const pBar = document.createElement('div');
+  pBar.style.marginTop='10px';
+  pBar.innerHTML = `<div class="muted">Sinä — HP ${state.player.hp}/${state.player.maxHp} • Mana ${state.player.mana}/${state.player.maxMana}</div>
+    <div class="bar" style="margin-top:6px"><div class="fill hp-fill" style="width:${Math.round(state.player.hp/state.player.maxHp*100)}%"></div></div>
+    <div class="bar" style="margin-top:6px"><div class="fill mana-fill" style="width:${Math.round(state.player.mana/state.player.maxMana*100)}%"></div></div>
+  `;
+  area.appendChild(pBar);
+}
+function attack(weaponType){
+  if(!state.currentEnemy) return;
+  if(state.player.hp<=0){ addLog('Olet kuollut — et voi hyökätä.', 'muted'); return; }
+
+  let dmg = 0;
+  if(weaponType==='sword'){
+    if(state.inventory.swords < 1){ addLog('Ei miekkoja käytettävänä.', 'muted'); return; }
+    dmg = 10 + (state.skills.fighting.level * 2) + Math.floor(Math.random()*6); 
+  } else if(weaponType==='staff'){
+    if(state.inventory.staves < 1){ addLog('Ei taikasauvoja.', 'muted'); return; }
+    if(state.player.mana < 3){ addLog('Ei tarpeeksi manaa.', 'muted'); return; }
+    state.player.mana -= 3;
+    dmg = 14 + (state.skills.magic.level * 3) + Math.floor(Math.random()*8);
+  }
+
+  state.currentEnemy.currentHp -= dmg;
+  addLog(`Hyökkäsit ${state.currentEnemy.name}illa ${dmg} dmg.`, '');
+
+  state.skills.fighting.xp += Math.floor(dmg/3);
+  checkSkillLevelUp('fighting');
+
+  if(state.currentEnemy.currentHp <= 0){
+    addLog(`Voitit ${state.currentEnemy.name}! Saat ${state.currentEnemy.rewardXp} XP ja ${state.currentEnemy.gold} gold.`);
+    state.player.xp += state.currentEnemy.rewardXp;
+    state.player.gold += state.currentEnemy.gold;
+   
+    if(Math.random() < state.currentEnemy.lootChance){
+      const lootType = Math.random();
+      if(lootType < 0.33){ state.inventory.wood += Math.floor(Math.random()*3)+1; addLog('Löysit woodia viholliselta.'); }
+      else if(lootType < 0.66){ state.inventory.iron += Math.floor(Math.random()*2)+1; addLog('Löysit iron oreta.'); }
+      else { state.inventory.healthPotions += 1; addLog('Löysit Health Potionin!'); }
+    } else {
+      addLog('Ei ylimääräistä lootia tällä kertaa.');
+    }
+
+    if(Math.random() < 0.12){ state.inventory.manaPotions++; addLog('Löysit Mana Potionin!'); }
+
+    state.player.hp = Math.min(state.player.maxHp, state.player.hp + 5);
+
+    checkPlayerLevelUp();
+
+    state.currentEnemy = null;
+    saveGame();
+    updateUI();
+    setTimeout(()=>{ if(state.currentLocation==='battlefield') spawnEnemy(); }, 800);
+    return;
+  }
+
+  const enemy = state.currentEnemy;
+  const enemyDmg = enemy.attack + Math.floor(Math.random()*4) - 1;
+  state.player.hp -= enemyDmg;
+  addLog(`${enemy.name} lyö takaisin! Saat ${enemyDmg} dmg.`, 'bad');
+
+  if(state.player.hp <= 0){
+    state.player.hp = 0;
+    addLog('🔴 Olet kuollut! Käytä Health Potionia tai Rest (kustannus) herätessäsi.', 'bad');
+    
+    const lost = Math.min(state.player.gold, Math.floor(Math.random()*Math.max(1, state.player.level*2)));
+    state.player.gold -= lost;
+    addLog(`Kuoleman seurauksena menetit ${lost} kultaa.`, 'muted');
+    
+    state.currentEnemy = null;
+    saveGame();
+    updateUI();
+    return;
+  }
+
+  saveGame();
+  updateUI();
+}
+
+function capitalize(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+function openShop(){ addLog('Shop ei ole vielä valmis — tulossa!','muted') }
+loadGame();
+addLog('Peli ladattu. Tervetuloa!', 'muted');
+updateUI();
+
+setInterval(saveGame, 20000);
+</script>
+</body>
+</html>
